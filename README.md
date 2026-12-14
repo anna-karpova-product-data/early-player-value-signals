@@ -1,37 +1,34 @@
-# Early player value signals
+# Early player signals: onboarding and first PvP match
 
-**Product question:** what can a game team learn from the first minutes of a player's first session about later return and a first purchase? This synthetic research prototype evaluates two distinct scores at minute 5 and minute 10, then uses them to form segments for experimental hypotheses. A risk score is not an estimate of treatment response or proof of business impact.
+**Product question:** what can a game team learn about a newcomer's future return and first purchase after onboarding and after their first completed match against a real player? This synthetic research prototype builds separate churn and first-purchase scores at each milestone. Scores support hypotheses for experiments; they do not estimate treatment effect.
 
-## Landmark and outcome definitions
+## Milestones and population
 
-- Time zero is the first game launch; a player is eligible at minute 5 or 10 only if their first session is still active at that minute. The first-session duration is observed retrospectively **only to determine eligibility**, never used as a model feature.
-- At each landmark, only synthetic action count and tutorial status for that moment are used. The synthetic snapshots are generated separately; they are not a replay of coherent timestamped events. The D0 first session is not itself counted as a return.
-- **Churn:** no return session in D1–D7 UTC calendar days, relative to the first-launch date. **First payer:** at least one first real-money payment in D1–D7. The simulation assumes no D0 payments. Real scoring must exclude players who already paid before scoring from the first-purchase risk set, correctly handle D0 payments after scoring, refunds and currency.
-- In this fictional dataset all D1–D7 labels are mature. For real snapshots, set an as-of cutoff and exclude players whose D7 outcome window is incomplete; do not label unknown outcomes as non-return or non-payment.
-- A single row per player ensures player-disjoint partitions. Signup days 0–59 train, 60–89 validate, 90–119 test. A separate logistic model is fit for each target and landmark, with scaling fit on training only; validation selects regularization by average precision.
+1. **Onboarding completion:** score players who completed onboarding, using only onboarding actions and tutorial performance known at that point. Players who leave during onboarding are counted in the funnel but are not scored at this landmark.
+2. **First real PvP match completion:** score players who completed onboarding and then finished one match against another human. Use onboarding signals, first PvP actions and its win/loss result. A bot match is not PvP and is not used as a substitute. Players who leave before completing the PvP match are excluded from this landmark, not silently assigned a zero score.
 
-## Illustrative results
+The fictional simulator assumes both milestones happen on registration day D0, and that no D0 payments occur. It creates milestone-level synthetic aggregates, not a replay of event logs or an implemented matchmaking queue. For actual telemetry, validate event timestamps, human opponent type, completed match and feature availability. For players whose match occurs after D0, define outcome windows relative to scoring time and exclude already observed outcomes; otherwise labels could precede scoring. Exclude prior payers from the first-purchase risk set, and handle purchases after scoring, incomplete windows, refunds and currencies explicitly.
 
-Seed 31; 12,000 synthetic players. Of all players, **59.7%** reach minute 5 and **36.2%** reach minute 10. Their D1–D7 return rates are 51.8% and 54.6%, respectively. These are descriptive, selected populations: the difference does not mean that keeping a player until minute 10 causes return. Players who leave before a landmark are not scored there.
+**Outcomes:** churn means no return session in D1–D7 UTC calendar days after registration; first payer means a first real-money purchase in D1–D7. The initial D0 activity is not a return. Both targets are fully observed by construction; real data must enforce an as-of cutoff and exclude immature labels. One synthetic snapshot per player, with signup days 0–59 for training, 60–89 for validation, 90–119 for test. Logistic regression regularization is selected on validation average precision; test labels do not drive selection. Scalers are fitted on training only.
 
-| Test population | Future outcome | Prevalence / constant baseline AP | Model AP | Precision among top 20% |
+## Demonstration results
+
+The example contains 12,000 synthetic players. **75.9%** complete onboarding, and **51.5%** complete a first real PvP match. Return rates within these selected groups are 51.8% and 54.9%; their difference is descriptive and cannot establish that playing PvP caused retention.
+
+| Scoring milestone | Future outcome | Test prevalence / constant baseline AP | Model AP | Precision at 20% |
 |---|---|---:|---:|---:|
-| Reached minute 5 | Churn | 47.3% | 0.549 | 58.3% |
-| Reached minute 5 | First payer | 6.2% | 0.091 | 9.5% |
-| Reached minute 10 | Churn | 45.9% | 0.544 | 58.1% |
-| Reached minute 10 | First payer | 6.8% | 0.111 | 13.0% |
+| Onboarding | Churn | 47.4% | 0.563 | 58.1% |
+| Onboarding | First payer | 6.3% | 0.101 | 10.3% |
+| First PvP | Churn | 44.3% | 0.548 | 56.4% |
+| First PvP | First payer | 6.3% | 0.104 | 11.2% |
 
-The cohorts are different, so comparing the two model rows does not isolate the benefit of five more minutes of data. A common-cohort comparison can answer a narrower question, but still excludes everyone who left before minute 10. Scores are evaluated on the later test period, not used for model selection.
+The populations differ; comparing rows does not isolate the impact of extra PvP information. A comparison among those who reach PvP would answer a narrower question and still exclude early leavers. Average precision depends on prevalence. The [metrics report](results/metrics.json) includes ROC-AUC, Brier score, calibration bins, sample sizes and 95% player-bootstrap intervals for average precision and precision@20%. Intervals condition on the fitted model and test cohort; they exclude retraining and model selection uncertainty. Small bins are unstable.
 
-For the five-minute first-payer model, the test bootstrap 95% interval is **0.068–0.129** for average precision and **6.7%–12.9%** for precision at 20% capacity. These 500 player-resampling intervals condition on the fitted model and observed test cohort; they do not capture retraining, tuning, or real-world uncertainty. Average precision and precision@K are prevalence-sensitive. Calibration bins, ROC-AUC, Brier score, sample sizes, intervals and the full curve are in [results/metrics.json](results/metrics.json). Small bins are unstable.
+## Prioritization and experimentation
 
-## Prioritization matrix
+The report crosses the two risk scores using training-set median thresholds. Test cell sizes and observed outcomes are descriptive checks, not estimates of uplift or willingness to pay. Use these segments to formulate hypotheses without assuming that high-risk players will respond to an intervention.
 
-The report crosses churn and payment scores at thresholds equal to their respective training-set medians. Each test cell shows size and observed outcomes for descriptive quality checks. Scores and thresholds are computed without test labels. Cells are **hypothesis segments**, not uplift estimates: a person with high predicted churn and payment probability is not necessarily persuadable, and the simulated targets are correlated through generated engagement. Never withhold appropriate player experience solely on predicted spend.
-
-## Product experiment
-
-Randomize eligible players to a specific early onboarding change versus the current experience. Specify the eligibility landmark, randomization unit, primary return metric, sample size and analysis window in advance; monitor early exits, match completion, player experience and payment behavior as guardrails. Include all randomized players in the primary intention-to-treat analysis. Use a separate experiment or randomized treatment data to estimate uplift; neither prediction alone demonstrates incremental retention or revenue.
+A suitable follow-up is to randomize eligible players to a specific onboarding or first-PvP experience against the current experience. Prespecify the randomization unit, eligibility, follow-up, sample size and primary return metric; monitor early exits, match completion, win-rate extremes and player experience. Analyze everyone randomized. Payment behavior can be a guardrail or a separately defined outcome. Establish incremental effects experimentally before adopting a policy.
 
 ## Reproduce
 
@@ -45,8 +42,8 @@ python evaluate.py --seed 31 --players 12000 --output results/metrics.json
 python -m unittest discover -s tests -v
 ```
 
-Data is generated locally and uses no player or company data. Dependencies are pinned; results can vary slightly by platform. Six tests cover landmark boundaries, eligibility, top-K, reproducible intervals, duplicate players and unknown labels. CI configuration is included. This is a research demonstration, not an operational scoring service: real use needs timestamped events, late-arrival handling, label maturity, privacy review, drift and calibration monitoring, fairness checks and external validation.
+Data is generated locally from explicit fictional assumptions; no employer data or internal results are used. Dependencies are pinned. Six tests cover feature availability, milestone eligibility, top-K, bootstrap reproducibility, duplicate players and unknown labels. This is a research prototype, not an operational scoring service. Real use requires event-level validation, late-event handling, label maturity, privacy review, calibration and drift monitoring, fairness evaluation and external validation.
 
-## Inspiration and related cases
+## Context
 
-The early-experience motivation comes from [Adam Carpenter's discussion of the first ten minutes](https://medium.com/googleplaydev/why-the-first-ten-minutes-is-crucial-if-you-want-to-keep-players-coming-back-to-your-mobile-game-4a89031b6308); it does not provide the payment model implemented here. Payment prediction is a separate synthetic extension. See also [Predicting your game's monetization future](https://medium.com/googleplaydev/predicting-your-games-monetization-future-ce176169b056). The related [D7 churn case](https://github.com/anna-karpova-product-data/player-churn-prediction) has a different scoring time and target window; [early skill prediction](https://github.com/anna-karpova-product-data/early-player-skill-prediction) addresses a different outcome.
+[Adam Carpenter's article](https://medium.com/googleplaydev/why-the-first-ten-minutes-is-crucial-if-you-want-to-keep-players-coming-back-to-your-mobile-game-4a89031b6308) motivated the focus on early player experience; its time-based discussion does not provide the models here. The prediction of payment is a separate extension. Related projects: [D7 churn prediction](https://github.com/anna-karpova-product-data/player-churn-prediction) and [early player skill prediction](https://github.com/anna-karpova-product-data/early-player-skill-prediction).

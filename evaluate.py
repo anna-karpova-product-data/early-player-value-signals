@@ -11,9 +11,9 @@ from sklearn.preprocessing import StandardScaler
 from simulate import simulate
 
 
-def columns(minute: int) -> list[str]:
-    if minute not in (5,10): raise ValueError('Supported landmarks: 5 or 10 minutes')
-    return [f'actions_{minute}',f'tutorial_{minute}']
+def columns(minute: str) -> list[str]:
+    if minute not in ("onboarding", "pvp"): raise ValueError("Supported landmarks: onboarding or pvp")
+    return ['actions_onboarding', 'tutorial_success_onboarding'] if minute == 'onboarding' else ['actions_onboarding', 'tutorial_success_onboarding', 'actions_pvp', 'win_pvp']
 
 
 def at_k(y: np.ndarray, scores: np.ndarray, fraction: float = .2) -> float:
@@ -34,7 +34,7 @@ def bootstrap(y: np.ndarray, scores: np.ndarray, seed: int = 5, repeats: int = 5
             'precision_at_20pct_95_ci':[round(float(x),4) for x in np.quantile(precision,[.025,.975])], 'valid_resamples':len(ap)}
 
 
-def run(df: pd.DataFrame, landmark: int) -> dict:
+def run(df: pd.DataFrame, landmark: str) -> dict:
     names=columns(landmark)
     required=set(names+['player_id','join_day',f'reached_{landmark}','returned_d1_d7','first_purchase_d1_d7'])
     if not required.issubset(df.columns) or df.player_id.duplicated().any(): raise ValueError('Invalid schema or duplicate player')
@@ -76,14 +76,14 @@ def run(df: pd.DataFrame, landmark: int) -> dict:
             matrix.append({'high_churn_score':high_churn,'high_payment_score':high_pay,'players':int(mask.sum()),
                 'observed_churn_rate':round(float((1-test.returned_d1_d7.to_numpy()[mask]).mean()),4) if mask.any() else None,
                 'observed_first_payer_rate':round(float(test.first_purchase_d1_d7.to_numpy()[mask].mean()),4) if mask.any() else None})
-    return {'landmark_minutes':landmark,'train_n':len(train),'validation_n':len(val),'test_n':len(test),'outcomes':results,'matrix':matrix}
+    return {'landmark':landmark,'train_n':len(train),'validation_n':len(val),'test_n':len(test),'outcomes':results,'matrix':matrix}
 
 
 def main() -> None:
     parser=argparse.ArgumentParser();parser.add_argument('--seed',type=int,default=31);parser.add_argument('--players',type=int,default=12000);parser.add_argument('--output',default='results/metrics.json');args=parser.parse_args()
     df=simulate(args.players,args.seed)
-    curve=[{'minute':m,'players_reached':int((df.first_session_minutes>=m).sum()),'fraction_reached':round(float((df.first_session_minutes>=m).mean()),4),
-            'return_rate_among_reached':round(float(df.loc[df.first_session_minutes>=m,'returned_d1_d7'].mean()),4)} for m in (0,1,2,5,10,15,20)]
-    result={'seed':args.seed,'players':args.players,'session_curve':curve,'landmarks':[run(df,5),run(df,10)]}
+    stages=[{'stage': stage, 'players_reached':int(df[f'reached_{stage}'].sum()), 'fraction_reached':round(float(df[f'reached_{stage}'].mean()),4),
+             'return_rate_among_reached':round(float(df.loc[df[f'reached_{stage}']==1,'returned_d1_d7'].mean()),4)} for stage in ('onboarding','pvp')]
+    result={'seed':args.seed,'players':args.players,'stages':stages,'landmarks':[run(df,'onboarding'),run(df,'pvp')]}
     out=Path(args.output);out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))
 if __name__=='__main__':main()
