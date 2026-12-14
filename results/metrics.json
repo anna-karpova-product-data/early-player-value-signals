@@ -1,0 +1,332 @@
+{
+  "seed": 31,
+  "players": 12000,
+  "session_curve": [
+    {
+      "minute": 0,
+      "players_reached": 12000,
+      "fraction_reached": 1.0,
+      "return_rate_among_reached": 0.4883
+    },
+    {
+      "minute": 1,
+      "players_reached": 10821,
+      "fraction_reached": 0.9018,
+      "return_rate_among_reached": 0.4942
+    },
+    {
+      "minute": 2,
+      "players_reached": 9770,
+      "fraction_reached": 0.8142,
+      "return_rate_among_reached": 0.4969
+    },
+    {
+      "minute": 5,
+      "players_reached": 7160,
+      "fraction_reached": 0.5967,
+      "return_rate_among_reached": 0.5184
+    },
+    {
+      "minute": 10,
+      "players_reached": 4347,
+      "fraction_reached": 0.3623,
+      "return_rate_among_reached": 0.5457
+    },
+    {
+      "minute": 15,
+      "players_reached": 2787,
+      "fraction_reached": 0.2323,
+      "return_rate_among_reached": 0.5737
+    },
+    {
+      "minute": 20,
+      "players_reached": 1826,
+      "fraction_reached": 0.1522,
+      "return_rate_among_reached": 0.5811
+    }
+  ],
+  "landmarks": [
+    {
+      "landmark_minutes": 5,
+      "train_n": 3547,
+      "validation_n": 1832,
+      "test_n": 1781,
+      "outcomes": {
+        "churn": {
+          "train_n": 3547,
+          "validation_n": 1832,
+          "test_n": 1781,
+          "chosen_C": 0.1,
+          "validation_ap": 0.5757,
+          "test_prevalence": 0.4728,
+          "baseline_ap": 0.4728,
+          "ap": 0.5493,
+          "roc_auc": 0.6008,
+          "brier": 0.2411,
+          "precision_at_20pct": 0.5826,
+          "bootstrap": {
+            "ap_95_ci": [
+              0.5181,
+              0.5804
+            ],
+            "precision_at_20pct_95_ci": [
+              0.535,
+              0.6331
+            ],
+            "valid_resamples": 500
+          },
+          "calibration": [
+            {
+              "bin": "(0.1, 0.2]",
+              "n": 16,
+              "predicted": 0.1591,
+              "observed": 0.125
+            },
+            {
+              "bin": "(0.2, 0.4]",
+              "n": 376,
+              "predicted": 0.3316,
+              "observed": 0.3484
+            },
+            {
+              "bin": "(0.4, 0.6]",
+              "n": 1186,
+              "predicted": 0.504,
+              "observed": 0.4958
+            },
+            {
+              "bin": "(0.6, 0.8]",
+              "n": 203,
+              "predicted": 0.6425,
+              "observed": 0.5961
+            }
+          ]
+        },
+        "first_payer": {
+          "train_n": 3547,
+          "validation_n": 1832,
+          "test_n": 1781,
+          "chosen_C": 0.1,
+          "validation_ap": 0.0751,
+          "test_prevalence": 0.0623,
+          "baseline_ap": 0.0623,
+          "ap": 0.0905,
+          "roc_auc": 0.5936,
+          "brier": 0.0581,
+          "precision_at_20pct": 0.0952,
+          "bootstrap": {
+            "ap_95_ci": [
+              0.0679,
+              0.1287
+            ],
+            "precision_at_20pct_95_ci": [
+              0.0672,
+              0.1289
+            ],
+            "valid_resamples": 500
+          },
+          "calibration": [
+            {
+              "bin": "(-0.001, 0.05]",
+              "n": 898,
+              "predicted": 0.0413,
+              "observed": 0.0523
+            },
+            {
+              "bin": "(0.05, 0.1]",
+              "n": 764,
+              "predicted": 0.0696,
+              "observed": 0.0668
+            },
+            {
+              "bin": "(0.1, 0.2]",
+              "n": 116,
+              "predicted": 0.13,
+              "observed": 0.1034
+            },
+            {
+              "bin": "(0.2, 0.4]",
+              "n": 3,
+              "predicted": 0.2478,
+              "observed": 0.3333
+            }
+          ]
+        }
+      },
+      "matrix": [
+        {
+          "high_churn_score": false,
+          "high_payment_score": false,
+          "players": 148,
+          "observed_churn_rate": 0.4865,
+          "observed_first_payer_rate": 0.0878
+        },
+        {
+          "high_churn_score": false,
+          "high_payment_score": true,
+          "players": 728,
+          "observed_churn_rate": 0.386,
+          "observed_first_payer_rate": 0.0755
+        },
+        {
+          "high_churn_score": true,
+          "high_payment_score": false,
+          "players": 750,
+          "observed_churn_rate": 0.5573,
+          "observed_first_payer_rate": 0.0453
+        },
+        {
+          "high_churn_score": true,
+          "high_payment_score": true,
+          "players": 155,
+          "observed_churn_rate": 0.4581,
+          "observed_first_payer_rate": 0.0581
+        }
+      ]
+    },
+    {
+      "landmark_minutes": 10,
+      "train_n": 2168,
+      "validation_n": 1104,
+      "test_n": 1075,
+      "outcomes": {
+        "churn": {
+          "train_n": 2168,
+          "validation_n": 1104,
+          "test_n": 1075,
+          "chosen_C": 0.1,
+          "validation_ap": 0.5541,
+          "test_prevalence": 0.4586,
+          "baseline_ap": 0.4586,
+          "ap": 0.5439,
+          "roc_auc": 0.6295,
+          "brier": 0.2353,
+          "precision_at_20pct": 0.5814,
+          "bootstrap": {
+            "ap_95_ci": [
+              0.5032,
+              0.5909
+            ],
+            "precision_at_20pct_95_ci": [
+              0.5045,
+              0.6419
+            ],
+            "valid_resamples": 500
+          },
+          "calibration": [
+            {
+              "bin": "(0.05, 0.1]",
+              "n": 2,
+              "predicted": 0.0755,
+              "observed": 0.0
+            },
+            {
+              "bin": "(0.1, 0.2]",
+              "n": 34,
+              "predicted": 0.1579,
+              "observed": 0.1471
+            },
+            {
+              "bin": "(0.2, 0.4]",
+              "n": 268,
+              "predicted": 0.318,
+              "observed": 0.3134
+            },
+            {
+              "bin": "(0.4, 0.6]",
+              "n": 658,
+              "predicted": 0.5039,
+              "observed": 0.5213
+            },
+            {
+              "bin": "(0.6, 0.8]",
+              "n": 113,
+              "predicted": 0.6535,
+              "observed": 0.5398
+            }
+          ]
+        },
+        "first_payer": {
+          "train_n": 2168,
+          "validation_n": 1104,
+          "test_n": 1075,
+          "chosen_C": 0.1,
+          "validation_ap": 0.1461,
+          "test_prevalence": 0.0679,
+          "baseline_ap": 0.0679,
+          "ap": 0.1106,
+          "roc_auc": 0.669,
+          "brier": 0.0624,
+          "precision_at_20pct": 0.1302,
+          "bootstrap": {
+            "ap_95_ci": [
+              0.0803,
+              0.1557
+            ],
+            "precision_at_20pct_95_ci": [
+              0.0791,
+              0.1721
+            ],
+            "valid_resamples": 500
+          },
+          "calibration": [
+            {
+              "bin": "(-0.001, 0.05]",
+              "n": 424,
+              "predicted": 0.0402,
+              "observed": 0.0283
+            },
+            {
+              "bin": "(0.05, 0.1]",
+              "n": 547,
+              "predicted": 0.068,
+              "observed": 0.0878
+            },
+            {
+              "bin": "(0.1, 0.2]",
+              "n": 98,
+              "predicted": 0.1297,
+              "observed": 0.1224
+            },
+            {
+              "bin": "(0.2, 0.4]",
+              "n": 6,
+              "predicted": 0.2332,
+              "observed": 0.1667
+            }
+          ]
+        }
+      },
+      "matrix": [
+        {
+          "high_churn_score": false,
+          "high_payment_score": false,
+          "players": 41,
+          "observed_churn_rate": 0.5366,
+          "observed_first_payer_rate": 0.0732
+        },
+        {
+          "high_churn_score": false,
+          "high_payment_score": true,
+          "players": 446,
+          "observed_churn_rate": 0.3408,
+          "observed_first_payer_rate": 0.1076
+        },
+        {
+          "high_churn_score": true,
+          "high_payment_score": false,
+          "players": 512,
+          "observed_churn_rate": 0.5547,
+          "observed_first_payer_rate": 0.0352
+        },
+        {
+          "high_churn_score": true,
+          "high_payment_score": true,
+          "players": 76,
+          "observed_churn_rate": 0.4605,
+          "observed_first_payer_rate": 0.0526
+        }
+      ]
+    }
+  ]
+}
